@@ -1,0 +1,12 @@
+{ "rules": {
+  "admins": { "$uid": { ".read": "auth.uid === $uid" } },
+  "phones": { "$p": { ".read": "auth != null", ".write": "root.child('admins').child(auth.uid).val() === true" } },
+  "devices": { "$id": { ".read": "auth.uid === $id || root.child('admins').child(auth.uid).val() === true", ".write": "root.child('admins').child(auth.uid).val() === true" } },
+  "device_requests": { ".read": "root.child('admins').child(auth.uid).val() === true",
+    "$id": { ".write": "auth.uid === $id || root.child('admins').child(auth.uid).val() === true" } },
+  "queue": { "$id": { ".read": "auth.uid === $id", ".indexOn": ["status"],
+    "$m": {
+      ".read": "data.child('from').val() === auth.uid",
+      ".write": "root.child('devices').child($id).child('approved').val() === true && (auth.uid === $id || (!data.exists() && newData.child('from').val() === auth.uid && newData.child('status').val() === 'queued'))"
+    } } }
+} }
